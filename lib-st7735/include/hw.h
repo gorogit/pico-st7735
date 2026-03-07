@@ -59,6 +59,9 @@ void tft_spi_init();
 
 #define spiwrite(data)             spi_write_blocking(SPI_TFT_PORT,&data,1)
 
+// GPIO transitions require short settling time before/after the SPI bus
+// sees the signal. At 125MHz system clock, 3 NOPs ≈ 24ns, which satisfies
+// the ST7735 minimum CS/DC setup and hold time requirements (~15ns typical).
 #define tft_cs_low()               asm volatile("nop \n nop \n nop"); \
                                    gpio_put(PIN_TFT_CS,0); \
                                    asm volatile("nop \n nop \n nop")

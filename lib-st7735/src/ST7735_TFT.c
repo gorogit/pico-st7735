@@ -538,6 +538,7 @@ void drawText(uint8_t x, uint8_t y, const char *_text, uint16_t color, uint16_t 
       cursor_x = 0;
       cursor_y = cursor_y + size * 7 + 3 ;
       if(cursor_y > _height) cursor_y = _height;
+      // Skip leading space at the start of a wrapped line
       if(_text[i] == LCD_ASCII_OFFSET) {
         continue;
       }
@@ -606,7 +607,7 @@ void NormalDisplay(){
   write_command(ST7735_NORON);
 }
 
-// Convert 24-abit color to 16-abit color
+// Convert 24-bit color to 16-bit color
 int16_t Color565(int16_t r, int16_t g, int16_t b){           
   return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3);
 }
@@ -651,7 +652,7 @@ void TFT_ResetPIN() {
 }
 #endif
 
-// Init Red PCB version 
+// Init Red PCB version
 #if defined TFT_ENABLE_RED
 void TFT_RedTab_Initialize(){
 #if defined TFT_ENABLE_RESET
@@ -661,6 +662,8 @@ void TFT_RedTab_Initialize(){
   Rcmd1();
   Rcmd2red();
   Rcmd3();
+  _colstart = 0;
+  _rowstart = 0;
   _tft_type = 0;
 }
 #endif
@@ -677,6 +680,8 @@ void TFT_BlackTab_Initialize(){
   Rcmd3();
   write_command(ST7735_MADCTL);
   write_data(0xC0);
+  _colstart = 0;
+  _rowstart = 0;
   _tft_type = 1;
 }
 #endif
@@ -813,8 +818,8 @@ bool bmpDraw(int8_t x, int8_t y, int8_t *bmpname) {
   bool ec = 0, padding = 0;
   int8_t bmpdata[pixel_buffer * 3],
        planes, depth, r, g, b, col, row;
-  int16 i, buffer = pixel_buffer * 3, format, bmpHeight, bmpWidth, color;
-  int32 offset, compression, bmp_size, row_size, padding_factor;
+  int16_t i, buffer = pixel_buffer * 3, format, bmpHeight, bmpWidth, color;
+  int32_t offset, compression, bmp_size, row_size, padding_factor;
   if((x >= _width) || (y >= _height))
     return false;
   if(fat16_open_file(bmpname) != 0)
