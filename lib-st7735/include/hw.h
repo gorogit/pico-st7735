@@ -4,6 +4,11 @@
 // If you want to port the library to a different platform, change this
 // include (pins and ports, includes, function-map at the end of the file).
 //
+// Pin numbers (SPI_TFT_PORT/SPI_TFT_CS/SPI_TFT_DC/SPI_TFT_RST) and
+// the MADCTL initialization value (TFT_MADCTL_INIT) are normally
+// supplied by CMake. Sensible defaults are provided here only as
+// fallback for stand-alone builds.
+//
 // Author: Bernhard Bablok
 //
 // https://github.com/bablokb/pico-st7735
@@ -16,39 +21,37 @@
 #include "pico/stdlib.h"
 
 // ----------------------------------------------------------------
-// pin and ports (usually defined in the makefile)
+// pin and ports (usually supplied by CMake)
 
 #ifndef SPI_TFT_PORT
 #define SPI_TFT_PORT spi0
 #endif
 
 // chip-select output pin
-#ifndef PIN_TFT_CS
-#define PIN_TFT_CS 1
+#ifndef SPI_TFT_CS
+#define SPI_TFT_CS 1
 #endif
 
 // TFT_DC output pin
-#ifndef PIN_TFT_DC
-#define PIN_TFT_DC 5
+#ifndef SPI_TFT_DC
+#define SPI_TFT_DC 5
 #endif
 
 // TFT_RST output pin
-#ifndef PIN_TFT_RST
-#define PIN_TFT_RST 4
+#ifndef SPI_TFT_RST
+#define SPI_TFT_RST 4
+#endif
+
+// MADCTL initialization value used by Bcmd().
+// 0x00 / 0x60 / 0xC0 / 0xA0 select different orientations.
+#ifndef TFT_MADCTL_INIT
+#define TFT_MADCTL_INIT 0x00
 #endif
 // ----------------------------------------------------------------
 
 // ----------------------------------------------------------------
-// helper macros
-
-// ----------------------------------------------------------------
-// declerations
+// declarations
 void tft_spi_init();
-
-// ----------------------------------------------------------------
-// necessary includes
-
-#include "hardware/spi.h"
 
 // ----------------------------------------------------------------
 // function-map
@@ -59,36 +62,27 @@ void tft_spi_init();
 
 #define spiwrite(data) spi_write_blocking(SPI_TFT_PORT, &data, 1)
 
-#if 0
-#define tft_cs_low()                   \
-    asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_CS, 0);           \
-    asm volatile("nop \n nop \n nop")
-#define tft_cs_high()                  \
-    asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_CS, 1);           \
-    asm volatile("nop \n nop \n nop")
-#else
+// CS is driven by the SPI peripheral (GPIO_FUNC_SPI in user code),
+// so library-level CS toggling is a no-op.
 #define tft_cs_low()
 #define tft_cs_high()
-#endif
 
 #define tft_dc_low()                   \
     asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_DC, 0);           \
+    gpio_put(SPI_TFT_DC, 0);           \
     asm volatile("nop \n nop \n nop")
 #define tft_dc_high()                  \
     asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_DC, 1);           \
+    gpio_put(SPI_TFT_DC, 1);           \
     asm volatile("nop \n nop \n nop")
 
 #define tft_rst_low()                  \
     asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_RST, 0);          \
+    gpio_put(SPI_TFT_RST, 0);          \
     asm volatile("nop \n nop \n nop")
 #define tft_rst_high()                 \
     asm volatile("nop \n nop \n nop"); \
-    gpio_put(PIN_TFT_RST, 1);          \
+    gpio_put(SPI_TFT_RST, 1);          \
     asm volatile("nop \n nop \n nop")
 // ----------------------------------------------------------------
 
